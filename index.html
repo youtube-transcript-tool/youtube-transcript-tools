@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>YouTube Transcript Tool</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    min-height:100vh;
+    font-family:Arial, sans-serif;
+    color:#fff;
+    background:
+        radial-gradient(circle at 10% 10%,#312e81,transparent 30%),
+        radial-gradient(circle at 90% 20%,#164e63,transparent 30%),
+        #020617;
+}
+
+.container{
+    width:min(1050px,92%);
+    margin:auto;
+    padding:50px 0;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.logo{
+    width:70px;
+    height:70px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:22px;
+    font-size:32px;
+    background:linear-gradient(135deg,#7c3aed,#06b6d4);
+    box-shadow:0 0 45px rgba(124,58,237,.35);
+}
+
+h1{
+    margin-top:20px;
+    font-size:38px;
+}
+
+.subtitle{
+    margin-top:10px;
+    color:#94a3b8;
+}
+
+.card{
+    padding:25px;
+    border-radius:25px;
+    background:rgba(15,23,42,.72);
+    border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(20px);
+    box-shadow:0 30px 80px rgba(0,0,0,.35);
+}
+
+label{
+    display:block;
+    margin-bottom:9px;
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+.input-row{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:16px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.12);
+    outline:none;
+    background:#020617;
+    color:white;
+    font-size:15px;
+}
+
+input:focus{
+    border-color:#7c3aed;
+}
+
+button{
+    border:none;
+    border-radius:14px;
+    padding:0 22px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    background:linear-gradient(135deg,#7c3aed,#06b6d4);
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 30px rgba(124,58,237,.3);
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.status{
+    margin-top:15px;
+    color:#94a3b8;
+    font-size:14px;
+}
+
+.result{
+    margin-top:25px;
+    display:none;
+}
+
+.result-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+.result-header h2{
+    font-size:20px;
+}
+
+.actions{
+    display:flex;
+    gap:8px;
+}
+
+.small-btn{
+    padding:9px 13px;
+    font-size:12px;
+}
+
+textarea{
+    width:100%;
+    min-height:400px;
+    resize:vertical;
+    padding:18px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.1);
+    outline:none;
+    background:#020617;
+    color:#e2e8f0;
+    font-size:15px;
+    line-height:1.7;
+}
+
+.error{
+    margin-top:15px;
+    padding:13px;
+    display:none;
+    border-radius:12px;
+    color:#fecaca;
+    background:rgba(127,29,29,.3);
+    border:1px solid rgba(248,113,113,.2);
+}
+
+@media(max-width:650px){
+
+    .container{
+        padding:30px 0;
+    }
+
+    h1{
+        font-size:28px;
+    }
+
+    .input-row{
+        flex-direction:column;
+    }
+
+    button{
+        height:50px;
+    }
+
+    .result-header{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .actions{
+        width:100%;
+    }
+
+    .small-btn{
+        flex:1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">▶</div>
+
+        <h1>YouTube Transcript Tool</h1>
+
+        <p class="subtitle">
+            Get the available transcript from a YouTube video
+        </p>
+    </div>
+
+    <div class="card">
+
+        <label for="youtubeUrl">
+            YouTube Video URL
+        </label>
+
+        <div class="input-row">
+
+            <input
+                id="youtubeUrl"
+                type="url"
+                placeholder="Paste YouTube video link here..."
+            >
+
+            <button
+                id="getBtn"
+                onclick="getTranscript()"
+            >
+                Get Transcript
+            </button>
+
+        </div>
+
+        <div
+            id="status"
+            class="status"
+        ></div>
+
+        <div
+            id="error"
+            class="error"
+        ></div>
+
+
+        <div
+            id="result"
+            class="result"
+        >
+
+            <div class="result-header">
+
+                <h2>Original Transcript</h2>
+
+                <div class="actions">
+
+                    <button
+                        class="small-btn"
+                        onclick="copyTranscript()"
+                    >
+                        Copy
+                    </button>
+
+                    <button
+                        class="small-btn"
+                        onclick="downloadTranscript()"
+                    >
+                        Download TXT
+                    </button>
+
+                </div>
+
+            </div>
+
+            <textarea
+                id="transcript"
+                readonly
+                placeholder="Transcript will appear here..."
+            ></textarea>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "/api/transcript";
+
+async function getTranscript(){
+
+    const url =
+        document.getElementById("youtubeUrl").value.trim();
+
+    const getBtn =
+        document.getElementById("getBtn");
+
+    const status =
+        document.getElementById("status");
+
+    const error =
+        document.getElementById("error");
+
+    const result =
+        document.getElementById("result");
+
+    const transcript =
+        document.getElementById("transcript");
+
+
+    error.style.display = "none";
+    result.style.display = "none";
+    transcript.value = "";
+
+
+    if(!url){
+
+        showError("Please paste a YouTube video URL.");
+
+        return;
+    }
+
+
+    if(
+        !url.includes("youtube.com") &&
+        !url.includes("youtu.be")
+    ){
+
+        showError("Please enter a valid YouTube URL.");
+
+        return;
+    }
+
+
+    getBtn.disabled = true;
+
+    status.textContent =
+        "⏳ Getting transcript...";
+
+
+    try{
+
+        const response =
+            await fetch(API_URL,{
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    url:url
+                })
+
+            });
+
+
+        const data =
+            await response.json();
+
+
+        if(!response.ok){
+
+            throw new Error(
+                data.error ||
+                "Unable to get transcript."
+            );
+        }
+
+
+        transcript.value =
+            data.transcript || "";
+
+
+        result.style.display = "block";
+
+        status.textContent =
+            "✅ Transcript received successfully.";
+
+        transcript.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        });
+
+
+    }catch(err){
+
+        showError(
+            err.message ||
+            "Something went wrong."
+        );
+
+        status.textContent = "";
+
+    }finally{
+
+        getBtn.disabled = false;
+
+    }
+}
+
+
+function showError(message){
+
+    const error =
+        document.getElementById("error");
+
+    error.textContent =
+        "❌ " + message;
+
+    error.style.display =
+        "block";
+}
+
+
+async function copyTranscript(){
+
+    const transcript =
+        document.getElementById("transcript");
+
+    if(!transcript.value){
+        return;
+    }
+
+    await navigator.clipboard.writeText(
+        transcript.value
+    );
+
+    const status =
+        document.getElementById("status");
+
+    status.textContent =
+        "✅ Transcript copied!";
+}
+
+
+function downloadTranscript(){
+
+    const text =
+        document.getElementById("transcript").value;
+
+    if(!text){
+        return;
+    }
+
+    const blob =
+        new Blob(
+            [text],
+            {type:"text/plain"}
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+        "youtube-transcript.txt";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+</script>
+
+</body>
+</html>
